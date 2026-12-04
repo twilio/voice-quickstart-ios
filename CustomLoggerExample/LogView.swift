@@ -40,11 +40,18 @@ struct LogView: View {
             .navigationTitle("SDK Log")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .navigationBarLeading) { Button("Refresh") { refresh() } }
+                ToolbarItemGroup(placement: .navigationBarLeading) {
+                    Button("Refresh") { refresh() }
+                    Button("Clear", role: .destructive) { clear() }
+                }
                 ToolbarItem(placement: .navigationBarTrailing) { Button("Done") { dismiss() } }
             }
             .onAppear(perform: refresh)
         }
+    }
+
+    private func clear() {
+        logManager.fileWriter.clear { refresh() }
     }
 
     private func refresh() {

@@ -52,6 +52,18 @@ final class FileLogWriter: LogWriter {
         }
     }
 
+    /// Deletes the log file and the rotated one. Logging continues into a new, empty file.
+    func clear(completion: @escaping () -> Void) {
+        queue.async {
+            self.closeHandle()
+            for url in [self.fileURL, self.rotatedURL] {
+                try? FileManager.default.removeItem(at: url)
+            }
+            self.size = 0
+            DispatchQueue.main.async { completion() }
+        }
+    }
+
     private func append(_ data: Data) throws {
         if handle == nil {
             try openFile()
