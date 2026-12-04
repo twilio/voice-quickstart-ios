@@ -6,8 +6,11 @@
 import Foundation
 import TwilioVoice
 
-/// Receives every message the Voice SDK logs, formats it as
-/// `timestamp LEVEL [module] tag message` and hands the line to each `LogWriter`.
+/// Receives every message the Voice SDK logs. It writes each one to NSLog and to each `LogWriter`
+/// it is given (for example a file or a websocket).
+///
+/// Install it with `TwilioVoiceSDK.logger`. The SDK's log level still decides which messages reach it:
+/// see `TwilioVoiceSDK.logLevel` and `TwilioVoiceSDK.setLogLevel(_:module:)`.
 ///
 /// `log(params:)` is invoked very frequently, so it only formats the line and hands it off;
 /// the writers do their I/O on their own queues.
@@ -21,18 +24,37 @@ final class CustomLogger: NSObject, TwilioVoice.Logger {
     }
 
     func log(params: LogParameters) {
-        let line = Self.format(params)
-        NSLog("%@", line)
+        guard params.logLevel != .off else { return }
+
+        var prefix = "[\(Self.moduleName(params.logModule))] "
+        if !params.thread.isEmpty {
+            prefix += "(thread \(params.thread)) "
+        }
+        if let file = params.fileName, !file.isEmpty {
+            // Remove the path before the filename
+            prefix += (file as NSString).lastPathComponent + " "
+            if let line = params.lineNumber?.intValue, line > 0 {
+                prefix += "(line \(line)) "
+            }
+        }
+        if let function = params.functionName, !function.isEmpty {
+            prefix += function + ": "
+        }
+
+        let tag = (params.tag?.isEmpty ?? true) ? "Twilio" : "Twilio:\(params.tag!)"
+        // WebRTC messages end with a newline, which would leave a blank line after each entry.
+        var body = params.message
+        while body.last?.isNewline == true { body.removeLast() }
+        let message = prefix + body
+        NSLog("%@ %@", tag, message)
+
+        guard !writers.isEmpty else { return }
+        let level = Self.levelName(params.logLevel).padding(toLength: 7, withPad: " ", startingAt: 0)
+        let line = "\(params.timeStamp ?? Self.timestamp()) \(level) \(tag) \(message)"
         writers.forEach { $0.write(line) }
     }
 
-    private static func format(_ params: LogParameters) -> String {
-        var parts = [params.timeStamp ?? timestamp(), levelName(params.logLevel), "[\(moduleName(params.logModule))]"]
-        if let tag = params.tag, !tag.isEmpty { parts.append(tag) }
-        parts.append(params.message)
-        return parts.joined(separator: " ")
-    }
-
+    /// Used only when the SDK does not provide a timestamp (it normally does, in `yy-MM-dd HH:mm:ss.SSS`).
     private static let formatter: DateFormatter = {
         let f = DateFormatter()
         f.locale = Locale(identifier: "en_US_POSIX")
@@ -60,11 +82,11 @@ final class CustomLogger: NSObject, TwilioVoice.Logger {
 
     private static func moduleName(_ module: TwilioVoiceSDK.LogModule) -> String {
         switch module {
-        case .core: return "CORE"
-        case .platform: return "PLATFORM"
-        case .signaling: return "SIGNALING"
-        case .webRTC: return "WEBRTC"
-        @unknown default: return "UNKNOWN"
+        case .core: return "Core"
+        case .platform: return "Platform"
+        case .signaling: return "Signaling"
+        case .webRTC: return "WebRTC"
+        @unknown default: return ""
         }
     }
 }
