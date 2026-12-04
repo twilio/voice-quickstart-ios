@@ -31,8 +31,7 @@ final class WebSocketLogWriter: LogWriter {
             if self.isOpen {
                 self.send(line)
             } else {
-                self.buffer.append(line)
-                if self.buffer.count > self.maxBuffered { self.buffer.removeFirst() }
+                self.enqueue(line)
             }
         }
     }
@@ -42,6 +41,9 @@ final class WebSocketLogWriter: LogWriter {
             self.isStopped = true
             self.isOpen = false
             self.task?.cancel(with: .goingAway, reason: nil)
+            self.task = nil
+            self.buffer.removeAll()
+            self.session.invalidateAndCancel()
         }
     }
 
@@ -62,6 +64,7 @@ final class WebSocketLogWriter: LogWriter {
                     pending.forEach { self.send($0) }
                     self.listen(task)
                 } else {
+                    NSLog("WebSocketLogWriter: unable to connect to %@: %@", self.url.absoluteString, "\(error!)")
                     self.reconnect()
                 }
             }
@@ -83,18 +86,32 @@ final class WebSocketLogWriter: LogWriter {
     }
 
     private func send(_ line: String) {
-        task?.send(.string(line)) { [weak self] error in
+        guard let task else {
+            enqueue(line)
+            return
+        }
+        task.send(.string(line)) { [weak self, weak task] error in
             guard error != nil, let self else { return }
             self.queue.async {
+                guard !self.isStopped else { return }
                 // Keep the line for the next connection.
-                self.buffer.insert(line, at: 0)
+                self.enqueue(line)
+                // An error from a task that has already been replaced must not tear down the new one.
+                guard let task, self.task === task else { return }
                 self.reconnect()
             }
         }
     }
 
+    private func enqueue(_ line: String) {
+        buffer.append(line)
+        if buffer.count > maxBuffered {
+            buffer.removeFirst(buffer.count - maxBuffered)
+        }
+    }
+
     private func reconnect() {
-        guard isOpen || task != nil, !isStopped else { return }
+        guard task != nil, !isStopped else { return }
         isOpen = false
         task?.cancel(with: .goingAway, reason: nil)
         task = nil
