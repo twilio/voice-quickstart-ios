@@ -3,6 +3,7 @@
 //
 // Copyright © Twilio, Inc. All rights reserved.
 
+import Combine
 import Foundation
 import TwilioVoice
 
@@ -23,6 +24,8 @@ final class LogManager: ObservableObject {
 
     func install() {
         TwilioVoiceSDK.logLevel = .debug
+        TwilioVoiceSDK.setLogLevel(.all, module: .core)
+        TwilioVoiceSDK.setLogLevel(.all, module: .platform)
         TwilioVoiceSDK.setLogLevel(.all, module: .signaling)
         TwilioVoiceSDK.setLogLevel(.all, module: .webRTC)
         applyLogger()
@@ -40,10 +43,12 @@ final class LogManager: ObservableObject {
         webSocketWriter?.stop()
         webSocketWriter = nil
         var writers: [LogWriter] = [fileWriter]
-        if let url = URL(string: serverUrl), ["ws", "wss"].contains(url.scheme?.lowercased()) {
+        if let url = URL(string: serverUrl), ["ws", "wss"].contains(url.scheme?.lowercased()), url.host != nil {
             let writer = WebSocketLogWriter(url: url)
             webSocketWriter = writer
             writers.append(writer)
+        } else if !serverUrl.isEmpty {
+            NSLog("LogManager: ignoring invalid log server URL, expected wss://host: %@", serverUrl)
         }
         TwilioVoiceSDK.logger = CustomLogger(writers: writers)
     }

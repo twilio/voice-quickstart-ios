@@ -5,7 +5,7 @@
 
 import Foundation
 
-/// A destination for formatted log lines. Adding a destination is one line in `CustomLogger`'s initializer call.
+/// A destination for formatted log lines. Adding a destination is one line in `LogManager.applyLogger()`.
 protocol LogWriter: AnyObject {
     func write(_ line: String)
 }
