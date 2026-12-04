@@ -7,7 +7,8 @@ import SwiftUI
 
 struct DialerView: View {
     @EnvironmentObject var callManager: CallManager
-    @State private var dialedNumber: String = ""
+    // Owned by ContentView: this view is removed while a call is active, which would reset local state.
+    @Binding var dialedNumber: String
     @FocusState private var identityFieldFocused: Bool
 
     private let dialPadKeys: [[String]] = [

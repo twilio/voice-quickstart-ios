@@ -319,7 +319,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGN_STYLE = Manual;
+				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = "";
 				CODE_SIGN_ENTITLEMENTS = ClientNotificationWebhookExample/ClientNotificationWebhookExample.entitlements;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -330,7 +330,6 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.quickstart.ClientNotificationWebhookExample;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_VERSION = 5.0;
 			};
 			name = Debug;
@@ -339,7 +338,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGN_STYLE = Manual;
+				CODE_SIGN_STYLE = Automatic;
 				INFOPLIST_FILE = SwiftVoiceQuickstart/Info.plist;
 				CODE_SIGN_ENTITLEMENTS = ClientNotificationWebhookExample/ClientNotificationWebhookExample.entitlements;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -350,7 +349,6 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.quickstart.ClientNotificationWebhookExample;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_VERSION = 5.0;
 			};
 			name = Release;

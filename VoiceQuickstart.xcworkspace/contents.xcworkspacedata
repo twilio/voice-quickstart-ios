@@ -25,4 +25,7 @@
    <FileRef
       location = "group:LiveCommunicationKitExample.xcodeproj">
    </FileRef>
+   <FileRef
+      location = "group:CustomLoggerExample.xcodeproj">
+   </FileRef>
 </Workspace>
