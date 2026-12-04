@@ -8,7 +8,6 @@
 
 /* Begin PBXBuildFile section */
 		8F03802C2F9188F0002198DE /* TwilioVoice in Frameworks */ = {isa = PBXBuildFile; productRef = 8F03802B2F9188F0002198DE /* TwilioVoice */; };
-		8F03802E2F9188F0002198DE /* TwilioVoice-static in Frameworks */ = {isa = PBXBuildFile; productRef = 8F03802D2F9188F0002198DE /* TwilioVoice-static */; };
 		AA000001AA000001AA000001 /* CustomLoggerExampleApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000002AA000002AA000002 /* CustomLoggerExampleApp.swift */; };
 		AA000003AA000003AA000003 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000004AA000004AA000004 /* AppDelegate.swift */; };
 		AA000005AA000005AA000005 /* PushKitManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000006AA000006AA000006 /* PushKitManager.swift */; };
@@ -57,7 +56,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				8F03802C2F9188F0002198DE /* TwilioVoice in Frameworks */,
-				8F03802E2F9188F0002198DE /* TwilioVoice-static in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -140,7 +138,6 @@
 			name = CustomLoggerExample;
 			packageProductDependencies = (
 				8F03802B2F9188F0002198DE /* TwilioVoice */,
-				8F03802D2F9188F0002198DE /* TwilioVoice-static */,
 			);
 			productName = CustomLoggerExample;
 			productReference = AA000023AA000023AA000023 /* CustomLoggerExample.app */;
@@ -389,11 +386,6 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 8F03802A2F9188F0002198DE /* XCRemoteSwiftPackageReference "twilio-voice-ios" */;
 			productName = TwilioVoice;
-		};
-		8F03802D2F9188F0002198DE /* TwilioVoice-static */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 8F03802A2F9188F0002198DE /* XCRemoteSwiftPackageReference "twilio-voice-ios" */;
-			productName = "TwilioVoice-static";
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
