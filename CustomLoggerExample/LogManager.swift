@@ -24,8 +24,6 @@ final class LogManager: ObservableObject {
 
     func install() {
         TwilioVoiceSDK.logLevel = .debug
-        TwilioVoiceSDK.setLogLevel(.all, module: .core)
-        TwilioVoiceSDK.setLogLevel(.all, module: .platform)
         TwilioVoiceSDK.setLogLevel(.all, module: .signaling)
         TwilioVoiceSDK.setLogLevel(.all, module: .webRTC)
         applyLogger()
