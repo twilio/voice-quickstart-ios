@@ -18,27 +18,32 @@ final class FileLogWriter: LogWriter {
     private var size: UInt64 = 0
 
     init(maxBytes: UInt64 = 5 * 1024 * 1024) {
-        let dir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        var dir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("logs", isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        // The logs can contain access tokens, so keep them out of iCloud and Finder backups.
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        try? dir.setResourceValues(values)
         fileURL = dir.appendingPathComponent("twilio-voice.log")
         rotatedURL = dir.appendingPathComponent("twilio-voice.log.1")
         self.maxBytes = maxBytes
-        queue.async { self.openFile() }
     }
 
     func write(_ line: String) {
         queue.async {
-            guard let data = (line + "\n").data(using: .utf8) else { return }
-            if self.handle == nil { self.openFile() }
-            if self.size + UInt64(data.count) > self.maxBytes { self.rotate() }
-            self.handle?.write(data)
-            self.size += UInt64(data.count)
+            do {
+                try self.append(Data((line + "\n").utf8))
+            } catch {
+                // NSLog only: logging this failure through the SDK logger would recurse.
+                NSLog("FileLogWriter: unable to write to %@: %@", self.fileURL.path, "\(error)")
+                self.closeHandle()
+            }
         }
     }
 
     /// Returns the last `maxLines` lines of the log file.
-    func tail(maxLines: Int = 200, completion: @escaping (String) -> Void) {
+    func tail(maxLines: Int = 300, completion: @escaping (String) -> Void) {
         queue.async {
             let text = (try? String(contentsOf: self.fileURL, encoding: .utf8)) ?? ""
             let lines = text.split(separator: "\n", omittingEmptySubsequences: true).suffix(maxLines)
@@ -47,19 +52,39 @@ final class FileLogWriter: LogWriter {
         }
     }
 
-    private func openFile() {
+    private func append(_ data: Data) throws {
+        if handle == nil {
+            try openFile()
+        }
+        if size >= maxBytes {
+            try rotate()
+        }
+        // The throwing API: the older `write(_:)` raises an Objective-C exception on failure
+        // (for example when the disk is full), which would crash the app.
+        try handle?.write(contentsOf: data)
+        size += UInt64(data.count)
+    }
+
+    private func openFile() throws {
         if !FileManager.default.fileExists(atPath: fileURL.path) {
             FileManager.default.createFile(atPath: fileURL.path, contents: nil)
         }
-        handle = try? FileHandle(forWritingTo: fileURL)
-        size = handle?.seekToEndOfFile() ?? 0
+        let handle = try FileHandle(forWritingTo: fileURL)
+        size = try handle.seekToEnd()
+        self.handle = handle
     }
 
-    private func rotate() {
+    private func rotate() throws {
+        closeHandle()
+        if FileManager.default.fileExists(atPath: rotatedURL.path) {
+            try FileManager.default.removeItem(at: rotatedURL)
+        }
+        try FileManager.default.moveItem(at: fileURL, to: rotatedURL)
+        try openFile()
+    }
+
+    private func closeHandle() {
         try? handle?.close()
         handle = nil
-        try? FileManager.default.removeItem(at: rotatedURL)
-        try? FileManager.default.moveItem(at: fileURL, to: rotatedURL)
-        openFile()
     }
 }
