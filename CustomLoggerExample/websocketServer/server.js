@@ -10,7 +10,7 @@ server.on('connection', (socket) => {
   socket.on('message', (line) => console.log(line.toString()));
   socket.on('close', () => console.log('Client disconnected'));
   // Without a listener, a malformed frame from one client would crash the server.
-  socket.on('error', (errorw) => console.error(`Client error: ${error.message}`));
+  socket.on('error', (error) => console.error(`Client error: ${error.message}`));
 });
 
 console.log(`Listening on ws://localhost:${port}`);
