@@ -94,7 +94,9 @@ final class WebSocketLogWriter: LogWriter {
             guard error != nil, let self else { return }
             self.queue.async {
                 guard !self.isStopped else { return }
-                // Keep the line for the next connection.
+                // Retry the line on the next connection. It goes behind lines logged since, so the
+                // server can receive it out of order, and lines iOS had already accepted when the
+                // connection dropped are lost. The stream is best effort; the log file is complete.
                 self.enqueue(line)
                 // An error from a task that has already been replaced must not tear down the new one.
                 guard let task, self.task === task else { return }

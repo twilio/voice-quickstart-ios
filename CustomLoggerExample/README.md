@@ -60,6 +60,8 @@ The log file is always written. To also stream the logs live:
 
 Run a call. Each SDK log line appears in the terminal running the server, in the same format as the file.
 
+The stream is best effort: when the connection drops, lines can be lost or arrive out of order, and beyond 1000 waiting lines the oldest are dropped. The log file is the complete, ordered record.
+
 ## Choosing what is logged
 
 The logger only receives the messages that pass the SDK's log level. `LogManager.install()` sets:
