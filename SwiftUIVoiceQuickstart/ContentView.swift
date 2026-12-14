@@ -7,13 +7,15 @@ import SwiftUI
 
 struct ContentView: View {
     @EnvironmentObject var callManager: CallManager
+    // Kept here, not in DialerView, so the entered identity survives the dialer being replaced by the call screen.
+    @State private var dialedNumber = ""
 
     var body: some View {
         Group {
             if callManager.incomingCaller != nil && callManager.callState == .idle {
                 IncomingCallView()
             } else if callManager.callState == .idle {
-                DialerView()
+                DialerView(dialedNumber: $dialedNumber)
             } else {
                 InCallView()
             }
